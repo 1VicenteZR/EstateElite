@@ -18,3 +18,13 @@ describe('formatPrecio', () => {
     expect(formatPrecio(9999.6, 'venta')).toBe('$10,000');
   });
 });
+
+describe('formatPrecio sin precio válido', () => {
+  test.each([null, undefined, '', 'abc', 0, -100])('muestra "Precio a consultar" para %p', (precio) => {
+    expect(formatPrecio(precio, 'venta')).toBe('Precio a consultar');
+  });
+
+  test('no agrega "/ mes" cuando la renta no tiene precio', () => {
+    expect(formatPrecio(null, 'renta')).toBe('Precio a consultar');
+  });
+});
