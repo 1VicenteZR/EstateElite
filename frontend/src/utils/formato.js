@@ -12,5 +12,5 @@ export const formatPrecio = (precio, operacion) => {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   });
-  return operacion === 'renta' ? `${n} mensuales` : n; // ERROR CONTROLADO (Fase 5)
+  return operacion === 'renta' ? `${n} / mes` : n;
 };
