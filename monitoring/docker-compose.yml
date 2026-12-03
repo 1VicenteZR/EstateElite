@@ -1,0 +1,61 @@
+# Stack de monitoreo de EstateElite: Prometheus + Grafana + Blackbox + exporter CI/CD
+# Uso: copiar .env.example a .env, completarlo y ejecutar `docker compose up -d`
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: ee-prometheus
+    entrypoint: ["/bin/sh", "/etc/prometheus/entrypoint.sh"]
+    environment:
+      APP_HOST: ${APP_HOST}
+      METRICS_TOKEN: ${METRICS_TOKEN}
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on: [blackbox, cicd-exporter]
+    restart: unless-stopped
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: ee-blackbox
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./blackbox:/etc/blackbox:ro
+    restart: unless-stopped
+
+  cicd-exporter:
+    image: node:20-alpine
+    container_name: ee-cicd-exporter
+    working_dir: /app
+    command: ["node", "index.js"]
+    environment:
+      GITHUB_REPOSITORY: ${GITHUB_REPOSITORY}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      SONAR_PROJECT_KEY: ${SONAR_PROJECT_KEY}
+      SONAR_TOKEN: ${SONAR_TOKEN}
+    volumes:
+      - ./cicd-exporter:/app:ro
+    ports:
+      - "9200:9200"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: ee-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/estateelite.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/alertas.yml
+
+scrape_configs:
+  # Métricas internas de la API desplegada (prom-client)
+  - job_name: estateelite-app
+    scheme: https
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials: __METRICS_TOKEN__
+    static_configs:
+      - targets: ["__APP_HOST__"]
+
+  # Disponibilidad externa: Blackbox consulta /api/health y la página principal
+  - job_name: disponibilidad
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://__APP_HOST__/api/health
+          - https://__APP_HOST__/
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # Pipeline CI/CD (GitHub Actions) y calidad del código (SonarQube Cloud)
+  - job_name: cicd
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["cicd-exporter:9200"]

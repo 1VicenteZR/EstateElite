@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: EstateElite
+    folder: EstateElite
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

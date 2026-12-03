@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-surface text-on-surface font-body;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+}
+
+@layer components {
+  /* Botón Primario */
+  .btn-primary {
+    @apply bg-primary text-white font-body font-semibold text-label-md
+           px-6 py-3 rounded h-12 w-full
+           transition-all duration-200
+           hover:bg-primary-container
+           active:scale-[0.98]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Botón Secundario */
+  .btn-secondary {
+    @apply bg-transparent text-primary font-body font-semibold text-label-md
+           px-6 py-3 rounded h-12 w-full
+           border-2 border-primary
+           transition-all duration-200
+           hover:bg-surface-low
+           active:scale-[0.98];
+  }
+
+  /* Input field */
+  .input-field {
+    @apply w-full h-12 px-4 rounded border border-outline-variant
+           font-body text-body-md text-on-surface bg-white
+           transition-all duration-200 outline-none
+           placeholder:text-outline
+           focus:border-primary focus:shadow-input;
+  }
+
+  /* Input con ícono izquierdo */
+  .input-icon-left {
+    @apply pl-11;
+  }
+
+  /* Card de propiedad */
+  .property-card {
+    @apply bg-white rounded-lg shadow-card overflow-hidden
+           transition-all duration-300
+           hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  /* Badge pill */
+  .badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-label-sm font-semibold;
+  }
+
+  .badge-teal {
+    @apply badge bg-teal text-white;
+  }
+
+  .badge-gold {
+    @apply badge bg-secondary-container text-secondary;
+  }
+}

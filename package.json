@@ -1,0 +1,14 @@
+{
+  "name": "estateelite",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EstateElite: frontend React + API Express servidos como un solo servicio",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm ci --prefix frontend && npm run build --prefix frontend && npm ci --omit=dev --prefix backend",
+    "start": "cd backend && node server.js",
+    "test": "npm test --prefix backend && npm test --prefix frontend"
+  }
+}

@@ -1,0 +1,28 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+monitoring/.env
+
+# Compilados, cobertura y resultados de pruebas
+frontend/dist/
+coverage/
+test-results.json
+
+# Archivos subidos por usuarios
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs
+*.log
+backend-out.txt
+backend-err.txt
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
