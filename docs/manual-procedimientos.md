@@ -123,7 +123,7 @@ Archivo: `.github/workflows/ci-cd.yml`. Se ejecuta con cada push a `main`, `deve
 | **Pruebas backend** | `npm ci` (instalación de dependencias con caché) y `npm run test:ci` (Jest + Supertest con cobertura). Publica los resultados como anotación y tabla en el resumen, y guarda `lcov.info`. |
 | **Pruebas y build frontend** | `npm ci`, `npm run test:ci` (Vitest) y `npm run build` (Vite). |
 | **Análisis de calidad (SonarQube Cloud)** | Descarga la cobertura y ejecuta el escáner de SonarQube. |
-| **Verificar despliegue en Railway** | Solo en `main`: consulta `/api/health` de la URL pública hasta recibir `200` (máx. 10 min). |
+| **Verificar disponibilidad en producción** | Solo en `main`: consulta `/api/health` de la URL pública hasta recibir `200` (máx. 10 min). Como Railway espera a que el pipeline termine ("Wait for CI"), confirma que producción está sana antes de liberar el cambio; el commit desplegado se ve en el campo `commit` de `/api/health`. |
 
 El script `.github/scripts/reportar-pruebas.js` convierte el JSON de Jest/Vitest en una anotación `resultados-pruebas` (`suite=backend passed=23 failed=0 total=23`) que después lee el monitoreo.
 
@@ -197,7 +197,7 @@ En el servicio de la app → **Variables**:
 | `NODE_ENV` | `production` |
 | `FRONTEND_URL` | `https://<dominio>.up.railway.app` |
 | `ADMIN_DEFAULT_PASSWORD` | Contraseña del administrador inicial |
-| `METRICS_TOKEN` | Cadena aleatoria (protege `/metrics`) |
+| `METRICS_TOKEN` | (Opcional) Cadena aleatoria que protege `/metrics`; si se usa, poner el mismo valor en `monitoring/.env` |
 
 Generar valores aleatorios:
 
@@ -214,7 +214,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 1. Servicio → **Settings → Source**: rama `main`, *Automatic deploys* activado.
 2. Activar **Wait for CI**: Railway espera a que el pipeline de GitHub Actions termine en verde antes de desplegar. Si el pipeline falla, la versión con errores no llega a producción.
-3. En GitHub: **Settings → Secrets and variables → Actions → Variables → New repository variable**: `APP_URL` = `https://<dominio>.up.railway.app`. Con ella se activa el job *Verificar despliegue en Railway*.
+3. La URL pública (`https://estateelite-production.up.railway.app`) está como valor por defecto en el pipeline. Si cambia, crear en GitHub **Settings → Secrets and variables → Actions → Variables** la variable `APP_URL` con la nueva URL.
 
 ### 5.5 Datos de ejemplo (opcional)
 
@@ -228,7 +228,7 @@ railway run --service <servicio-app> node backend/seed.js
 
 ### 5.6 Comprobación
 
-- `https://<dominio>/api/health` → `{"status":"ok","database":"ok",...}`
+- `https://<dominio>/api/health` → `{"status":"ok","commit":"abc1234","database":"ok",...}`
 - `https://<dominio>/` → página principal de EstateElite.
 - Pestaña **Deployments** de Railway → historial de despliegues y logs de build.
 

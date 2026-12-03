@@ -61,6 +61,7 @@ app.get('/api/health', async (req, res) => {
     status,
     app: 'EstateElite API',
     version: pkg.version,
+    commit: (process.env.RAILWAY_GIT_COMMIT_SHA || 'local').slice(0, 7),
     database,
     uptime: Math.round(process.uptime()),
   });

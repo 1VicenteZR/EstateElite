@@ -106,17 +106,18 @@ jobs:
         run: echo "::warning title=SonarQube::Falta el secreto SONAR_TOKEN; se omitió el análisis de calidad."
 
   verificar-despliegue:
-    name: Verificar despliegue en Railway
+    name: Verificar disponibilidad en producción
     runs-on: ubuntu-latest
     needs: [backend, frontend]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.APP_URL != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
-      - name: Esperar a que Railway publique la nueva versión
+      - name: Consultar /api/health de la app en Railway
         env:
-          APP_URL: ${{ vars.APP_URL }}
+          APP_URL: ${{ vars.APP_URL || 'https://estateelite-production.up.railway.app' }}
         run: |
-          # Railway despliega main en cuanto este pipeline termina en verde ("Wait for CI").
-          # Se consulta /api/health hasta 10 minutos para confirmar que la app responde.
+          # Railway despliega main cuando este pipeline termina en verde ("Wait for CI"),
+          # así que aquí se comprueba que producción está disponible antes de liberar el cambio.
+          # Se reintenta hasta 10 minutos por si el servicio se está reiniciando.
           for i in $(seq 1 40); do
             code=$(curl -s -o salud.json -w '%{http_code}' "$APP_URL/api/health" || true)
             echo "Intento $i: HTTP $code"
