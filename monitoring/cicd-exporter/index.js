@@ -9,7 +9,8 @@ const SONAR_KEY = process.env.SONAR_PROJECT_KEY || '';
 const SONAR_URL = process.env.SONAR_URL || 'https://sonarcloud.io';
 const SONAR_TOKEN = process.env.SONAR_TOKEN || '';
 const PORT = Number(process.env.PORT || 9200);
-const INTERVALO = Number(process.env.INTERVALO_SEGUNDOS || 60) * 1000;
+// Sin token, la API de GitHub permite 60 consultas por hora: se consulta cada 2 minutos.
+const INTERVALO = Number(process.env.INTERVALO_SEGUNDOS || (GH_TOKEN ? 60 : 120)) * 1000;
 const RUNS = Number(process.env.RUNS_ANALIZADAS || 30);
 
 const SONAR_METRICAS = [
@@ -120,6 +121,7 @@ const recolectarGithub = async (s) => {
   let pruebasPublicadas = false;
   for (const [i, run] of terminadas.entries()) {
     const jobs = await jobsDe(run);
+    let pruebasEnEstaEjecucion = false;
     for (const job of jobs) {
       if (job.conclusion === 'failure') fallosPorJob[job.name] = (fallosPorJob[job.name] || 0) + 1;
       if (i === 0) {
@@ -139,11 +141,12 @@ const recolectarGithub = async (s) => {
             s.metrica('cicd_tests', 'Pruebas automatizadas de la última ejecución con resultados',
               Number(val), { suite: m[1], result: res, run: run.run_number });
           }
-          pruebasPublicadas = 'listo';
+          pruebasEnEstaEjecucion = true;
         }
       }
     }
-    if (pruebasPublicadas === 'listo') pruebasPublicadas = true;
+    // Se toman las pruebas de todos los jobs (backend y frontend) de la ejecución más reciente que las publicó
+    if (pruebasEnEstaEjecucion) pruebasPublicadas = true;
   }
   for (const [job, n] of Object.entries(fallosPorJob)) {
     s.metrica('cicd_job_failures_total', `Jobs fallidos en las últimas ${RUNS} ejecuciones`, n, { job });
