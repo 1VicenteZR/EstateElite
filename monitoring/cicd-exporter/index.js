@@ -126,9 +126,9 @@ const recolectarGithub = async (s) => {
       if (job.conclusion === 'failure') fallosPorJob[job.name] = (fallosPorJob[job.name] || 0) + 1;
       if (i === 0) {
         s.metrica('cicd_job_duration_seconds', 'Duración de cada job en la última ejecución',
-          job.completed_at ? segundos(job.started_at, job.completed_at) : 0, { job: job.name });
+          job.completed_at ? segundos(job.started_at, job.completed_at) : 0, { pipeline_job: job.name });
         s.metrica('cicd_job_success', 'Resultado de cada job en la última ejecución (1 = éxito)',
-          job.conclusion === 'success' ? 1 : 0, { job: job.name, conclusion: job.conclusion || 'n/a' });
+          job.conclusion === 'success' ? 1 : 0, { pipeline_job: job.name, conclusion: job.conclusion || 'n/a' });
       }
       // Resultados de pruebas de la ejecución más reciente que los publicó
       if (!pruebasPublicadas && i < 5) {
@@ -149,7 +149,7 @@ const recolectarGithub = async (s) => {
     if (pruebasEnEstaEjecucion) pruebasPublicadas = true;
   }
   for (const [job, n] of Object.entries(fallosPorJob)) {
-    s.metrica('cicd_job_failures_total', `Jobs fallidos en las últimas ${RUNS} ejecuciones`, n, { job });
+    s.metrica('cicd_job_failures_total', `Jobs fallidos en las últimas ${RUNS} ejecuciones`, n, { pipeline_job: job });
   }
   const ultimaFalla = terminadas.find((r) => r.conclusion === 'failure');
   s.metrica('cicd_last_failure_timestamp_seconds', 'Momento de la última ejecución fallida',

@@ -491,7 +491,7 @@
             "uid": "prometheus"
           },
           "expr": "cicd_job_duration_seconds",
-          "legendFormat": "{{job}}",
+          "legendFormat": "{{pipeline_job}}",
           "instant": true
         }
       ],
@@ -575,7 +575,7 @@
         "x": 0,
         "y": 13,
         "w": 24,
-        "h": 8
+        "h": 12
       },
       "type": "table",
       "title": "Historial de ejecuciones recientes",
@@ -593,6 +593,18 @@
         }
       ],
       "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "run",
+                "destinationType": "number"
+              }
+            ],
+            "fields": {}
+          }
+        },
         {
           "id": "organize",
           "options": {
@@ -966,7 +978,7 @@
             "uid": "prometheus"
           },
           "expr": "cicd_job_failures_total",
-          "legendFormat": "{{job}}",
+          "legendFormat": "{{pipeline_job}}",
           "instant": true
         }
       ],
