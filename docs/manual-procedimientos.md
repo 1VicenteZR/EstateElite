@@ -121,8 +121,8 @@ Archivo: `.github/workflows/ci-cd.yml`. Se ejecuta con cada push a `main`, `deve
 | Job | Qué hace |
 |---|---|
 | **Pruebas backend** | `npm ci` (instalación de dependencias con caché) y `npm run test:ci` (Jest + Supertest con cobertura). Publica los resultados como anotación y tabla en el resumen, y guarda `lcov.info`. |
-| **Pruebas y build frontend** | `npm ci`, `npm run test:ci` (Vitest) y `npm run build` (Vite). |
-| **Análisis de calidad (SonarQube Cloud)** | Descarga la cobertura y ejecuta el escáner de SonarQube. |
+| **Pruebas y build frontend** | `npm ci`, `npm run test:ci` (Vitest con cobertura), guarda `lcov.info` y `npm run build` (Vite). |
+| **Análisis de calidad (SonarQube Cloud)** | Descarga la cobertura de backend y frontend y ejecuta el escáner de SonarQube (`sonarqube-scan-action@v6`). |
 | **Verificar disponibilidad en producción** | Solo en `main`: consulta `/api/health` de la URL pública hasta recibir `200` (máx. 10 min). Como Railway espera a que el pipeline termine ("Wait for CI"), confirma que producción está sana antes de liberar el cambio; el commit desplegado se ve en el campo `commit` de `/api/health`. |
 
 El script `.github/scripts/reportar-pruebas.js` convierte el JSON de Jest/Vitest en una anotación `resultados-pruebas` (`suite=backend passed=23 failed=0 total=23`) que después lee el monitoreo.
@@ -291,15 +291,15 @@ Detener el stack: `docker compose down` (los datos se conservan en volúmenes de
 
 ### 7.1 Modificar una funcionalidad
 
-Ejemplo realizado: la función `formatPrecio` estaba duplicada en `PropertyCard`, `DetallePropiedadPage` y `MisFavoritosPage`; se movió a `frontend/src/utils/formato.js` con sus pruebas. Procedimiento:
+Ejemplo realizado: `formatPrecio` muestra "Precio a consultar" cuando una propiedad no tiene precio válido (antes mostraba `$NaN`). Procedimiento:
 
 ```powershell
 git checkout develop
-git checkout -b feature/formato-precios
+git checkout -b feature/precio-a-consultar
 # cambios + pruebas
 git add .
-git commit -m "refactor: centralizar formatPrecio y agregar pruebas"
-git push -u origin feature/formato-precios
+git commit -m "feat: mostrar Precio a consultar cuando no hay precio"
+git push -u origin feature/precio-a-consultar
 ```
 
 Verificar en **Actions** que el pipeline termina en verde y abrir el pull request hacia `develop`.
@@ -342,7 +342,9 @@ El pipeline vuelve a verde, *Pruebas fallidas* regresa a 0 y la alerta se resuel
 | App caída en producción | Poner un `MYSQL_URL` incorrecto en Railway | `/api/health` responde 503; Railway rechaza el despliegue; alerta `AplicacionCaida` |
 | Calidad | Agregar código duplicado o variables sin usar | SonarQube aumenta code smells/duplicación |
 
-### 7.5 Registro de incidencias (plantilla)
+### 7.5 Registro de incidencias
+
+El registro de la práctica realizada está en [registro-incidencias.md](registro-incidencias.md). Plantilla para incidencias nuevas:
 
 | # | Fecha | Rama / ejecución | Error | Detectado con | Causa | Solución | Resultado |
 |---|---|---|---|---|---|---|---|
